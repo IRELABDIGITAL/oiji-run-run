@@ -68,6 +68,9 @@
     background:linear-gradient(180deg,rgba(29,43,26,.08),rgba(29,43,26,.38));
   }
   .overlay[hidden]{display:none}
+  /* start screen: content sits in the top half so OIJI and the road stay
+     visible below it; scrollable as a safety net on short screens */
+  #startOverlay{justify-content:flex-start;padding-top:64px;overflow-y:auto;touch-action:pan-y}
   .title-kr{
     font-size:clamp(30px,7vw,58px);font-weight:900;line-height:1.08;color:#fffdf0;
     text-shadow:0 3px 0 #33512a,0 6px 18px rgba(0,0,0,.35);letter-spacing:-.02em;margin:0;
@@ -78,7 +81,7 @@
   }
   .tagline{
     margin:12px 0 0;background:rgba(255,253,240,.94);border:2px solid #33512a;border-radius:14px;
-    padding:9px 16px;font-weight:700;font-size:clamp(13px,3.4vw,16px);box-shadow:0 3px 0 #33512a;max-width:92%;
+    padding:9px 16px;font-weight:700;font-size:clamp(13px,3.4vw,16px);line-height:1.45;box-shadow:0 3px 0 #33512a;max-width:92%;
   }
   .bigbtn{
     margin-top:18px;cursor:pointer;font:inherit;font-weight:900;
@@ -212,11 +215,18 @@
     .stagepill small{font-size:10px}
     .iconbtn{width:38px;height:38px;font-size:16px}
     .overlay{padding:102px 12px 12px;justify-content:flex-start}
-    .title-kr{font-size:34px}
-    .title-en{font-size:25px}
-    .tagline{margin-top:9px;padding:8px 12px;font-size:13.5px}
-    .bigbtn{margin-top:10px;padding:11px 34px;font-size:20px}
-    .howto{margin-top:8px;font-size:11.5px;line-height:1.55}
+    /* text column on the right, OIJI runs in the clear lane on the left */
+    #startOverlay{padding-top:98px;padding-left:8px;padding-right:10px;align-items:flex-end}
+    #startOverlay .title-kr,#startOverlay .title-en,#startOverlay .tagline,
+    #startOverlay .howto{width:72%}
+    #startOverlay .tagline{max-width:none}
+    #startOverlay .bigbtn{width:72%}
+    .howto .wide-only{display:none}
+    .title-kr{font-size:30px}
+    .title-en{font-size:22px}
+    .tagline{margin-top:8px;padding:7px 10px;font-size:12.5px;line-height:1.4}
+    .bigbtn{margin-top:10px;padding:10px 32px;font-size:19px;min-height:52px}
+    .howto{margin-top:8px;font-size:11px;line-height:1.5}
     .result{padding:14px 12px}
     #overOverlay{padding:56px 10px 10px;justify-content:flex-start}
     .oiji-comment{margin-top:9px;padding:7px 10px}
@@ -253,9 +263,9 @@
     <div class="overlay" id="startOverlay">
       <h1 class="title-kr">Salted OIJI</h1>
       <p class="title-en">Run Run</p>
-      <p class="tagline">OIJI overslept — and the commute is brutal!<br>Dodge paperwork, alarms and salt sacks. Grab every pay envelope 🧧<br>🏁 Clear all 5 stages and dinner is waiting: a plate of seasoned OIJI + a bowl of fresh rice!<br>👇 Preview the prize below + hear the ♪ OIJI Song and his Assa! / Doenjang! shouts</p>
+      <p class="tagline">OIJI overslept — and the commute is brutal! Dodge paperwork, alarms &amp; salt sacks, grab every pay envelope 🧧<br>🏁 Clear all 5 stages and dinner is waiting: seasoned OIJI + fresh rice!</p>
       <button class="bigbtn" id="startBtn">▶ Run to work!</button>
-      <p class="howto">Tap / Space = jump (tap twice = double jump)<br>Swipe down / ↓ key = duck · duck under the paper planes<br>Grab something good: <b>Assa!</b> (yes!) · Hit something bad: <b>Doenjang!</b> (damn!)<br>Stage 1 Alley → 2 Subway → 3 Office → 4 Sunset → 5 Overtime → 🏠 home dinner</p>
+      <p class="howto">Tap<span class="wide-only"> / Space</span> = jump (twice = double jump) · Swipe down<span class="wide-only"> / ↓</span> = duck<span class="wide-only"> under paper planes<br>Grab something good: <b>Assa!</b> (yes!) · Hit something bad: <b>Doenjang!</b> (damn!) · 5 stages → 🏠 home dinner</span></p>
     </div>
 
     <div class="overlay" id="overOverlay" hidden>
@@ -1379,7 +1389,8 @@ function draw(){
 /* idle scene behind overlays */
 function idleStep(dt){
   t+=dt; dist+=60*dt;
-  player.x=Math.max(70,Math.min(W*0.24,190));
+  /* on phones the start text sits right, so idle OIJI runs in the left lane */
+  player.x=W<560?58:Math.max(70,Math.min(W*0.24,190));
   player.y=GROUND; player.runPhase+=dt*7;
   player.rot=Math.sin(player.runPhase)*0.04;
   if(shake>0)shake=Math.max(0,shake-dt*60); /* settle fast once the run ends */
